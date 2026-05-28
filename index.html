@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Nexus — Operação de Monetização</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:       #020810;
+  --surface:  #050e1d;
+  --s2:       #071324;
+  --border:   rgba(26,143,255,0.12);
+  --border2:  rgba(232,160,32,0.15);
+  --gold:     #e8a020;
+  --gold2:    #f5c842;
+  --blue:     #1a8fff;
+  --blue2:    #4fc3f7;
+  --teal:     #00d4c8;
+  --text:     #d4e8f5;
+  --muted:    #4a6a80;
+  --muted2:   #6a8a9a;
+  --glass:    rgba(10,30,60,0.5);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(26,143,255,0.3);border-radius:2px}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 48px;
+  background:rgba(2,8,16,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pg 2.5s ease-in-out infinite}
+@keyframes pg{0%,100%{opacity:1;box-shadow:0 0 8px var(--gold)}50%{opacity:.5;box-shadow:0 0 20px var(--gold)}}
+.nav-r{display:flex;align-items:center;gap:20px}
+.status-chip{
+  display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:100px;
+  border:1px solid rgba(26,143,255,0.25);background:rgba(26,143,255,0.07);
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--blue2);letter-spacing:.06em;
+}
+.s-dot{width:5px;height:5px;border-radius:50%;background:var(--blue2);animation:pb 2s infinite}
+@keyframes pb{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-nav{
+  padding:9px 22px;border:1px solid rgba(232,160,32,0.4);border-radius:8px;
+  background:rgba(232,160,32,0.08);color:var(--gold);
+  font-size:.8rem;font-weight:700;cursor:pointer;letter-spacing:.06em;
+  transition:background .2s,box-shadow .2s,transform .2s;
+}
+.btn-nav:hover{background:rgba(232,160,32,0.15);box-shadow:0 0 20px rgba(232,160,32,0.2);transform:translateY(-1px)}
+
+/* UTILS */
+section{position:relative;z-index:1}
+.wrap{max-width:1100px;margin:0 auto;padding:100px 28px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
+.reveal.on{opacity:1;transform:translateY(0)}
+
+/* SECTION HEADERS */
+.s-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+}
+.s-tag .tl{width:28px;height:1px;background:var(--gold);opacity:.6}
+.s-tag .tn{color:var(--muted);font-size:.6rem}
+h2{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(1.9rem,3.2vw,2.8rem);
+  font-weight:700;letter-spacing:-.025em;line-height:1.15;margin-bottom:14px;
+}
+.lead{font-size:1rem;color:var(--muted2);max-width:520px;line-height:1.75;margin-bottom:56px}
+.g-gold{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.g-blue{background:linear-gradient(120deg,var(--blue2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* CIRCUIT DIVIDER */
+.cdiv{position:relative;height:60px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cdiv svg{width:100%;height:60px;position:absolute}
+
+/* HERO */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:130px 24px 80px;overflow:hidden;
+}
+#nc{position:absolute;inset:0;z-index:0}
+.hv{
+  position:absolute;inset:0;z-index:1;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 30%,rgba(2,8,16,.95) 100%);
+}
+.hc{position:relative;z-index:2}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 18px;border-radius:4px;
+  border:1px solid rgba(232,160,32,.3);background:rgba(232,160,32,.06);
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:32px;
+  animation:fu .8s ease both;
+}
+.bd{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pg 2s infinite}
+@keyframes fu{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+h1{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(2.8rem,6.5vw,5.8rem);
+  font-weight:800;letter-spacing:-.035em;line-height:1.03;
+  max-width:880px;margin:0 auto 24px;animation:fu .9s ease .1s both;
+}
+.hero-sub{
+  font-size:clamp(.95rem,1.6vw,1.15rem);color:var(--muted2);
+  max-width:560px;margin:0 auto 44px;line-height:1.75;animation:fu 1s ease .2s both;
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fu 1s ease .3s both}
+.btn-gold{
+  padding:16px 40px;border:none;border-radius:6px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#040a14;font-size:.95rem;font-weight:800;cursor:pointer;letter-spacing:.05em;
+  box-shadow:0 0 30px rgba(232,160,32,.25);transition:transform .2s,box-shadow .2s;
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(232,160,32,.45)}
+.btn-outline{
+  padding:16px 40px;border:1px solid rgba(26,143,255,.3);border-radius:6px;
+  background:rgba(26,143,255,.06);color:var(--blue2);
+  font-size:.95rem;font-weight:600;cursor:pointer;letter-spacing:.04em;
+  backdrop-filter:blur(10px);transition:border-color .2s,background .2s,box-shadow .2s;
+}
+.btn-outline:hover{border-color:rgba(26,143,255,.5);background:rgba(26,143,255,.1);box-shadow:0 0 20px rgba(26,143,255,.15)}
+
+.node-chips{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-top:60px;animation:fu 1s ease .5s both;
+}
+.node-chip{
+  display:flex;align-items:center;gap:10px;padding:10px 20px;
+  border:1px solid var(--border);border-radius:4px;
+  background:rgba(5,14,29,.8);backdrop-filter:blur(14px);
+  font-size:.8rem;font-weight:500;color:var(--muted2);
+  cursor:pointer;transition:border-color .25s,color .25s,box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.node-chip:hover{border-color:rgba(26,143,255,.4);color:var(--blue2);box-shadow:0 0 20px rgba(26,143,255,.1)}
+.nc-count{
+  margin-left:4px;padding:2px 8px;border-radius:2px;
+  background:rgba(26,143,255,.1);border:1px solid rgba(26,143,255,.15);
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--blue);
+}
+
+/* CONTEXT */
+#context{background:var(--surface)}
+.ctx-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+@media(max-width:800px){.ctx-grid{grid-template-columns:1fr}}
+.ctx-text p{color:var(--muted2);line-height:1.75;font-size:.92rem;margin-bottom:18px}
+.node-metrics{display:flex;flex-direction:column;gap:0}
+.nm-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;transition:background .25s;
+}
+.nm-row:first-child{border-top:1px solid var(--border)}
+.nm-row:hover{background:rgba(26,143,255,.03)}
+.nm-row::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(to bottom,var(--gold),var(--blue));opacity:0;transition:opacity .25s;
+}
+.nm-row:hover::before{opacity:1}
+.nm-k{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);letter-spacing:.05em}
+.nm-v{
+  font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;
+  background:linear-gradient(120deg,var(--gold),var(--blue2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* VAGAS */
+#vagas{background:var(--bg);padding-bottom:120px}
+.node-connector{display:flex;justify-content:center;align-items:center;margin-bottom:48px}
+.ncl{flex:1;max-width:200px;height:1px;background:linear-gradient(90deg,transparent,rgba(26,143,255,.3))}
+.ncl.r{background:linear-gradient(90deg,rgba(26,143,255,.3),transparent)}
+.ncc{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid rgba(232,160,32,.4);background:rgba(232,160,32,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:var(--gold);box-shadow:0 0 20px rgba(232,160,32,.1);
+  animation:pg 3s ease-in-out infinite;
+}
+.vagas-list{display:flex;flex-direction:column;gap:2px}
+.vaga{
+  background:var(--surface);border-left:2px solid transparent;
+  transition:border-color .3s,background .3s;position:relative;overflow:hidden;
+}
+.vaga::after{
+  content:'';position:absolute;top:0;right:0;width:200px;height:100%;
+  background:radial-gradient(ellipse 80% 100% at 100% 50%,rgba(26,143,255,.04),transparent);
+  pointer-events:none;
+}
+.vaga:hover{border-color:var(--gold);background:rgba(5,14,29,.8)}
+.vaga-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  flex-wrap:wrap;gap:20px;padding:32px 36px 24px;cursor:pointer;
+}
+.v-left{display:flex;align-items:center;gap:20px}
+.v-node{
+  width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+  border:1px solid;position:relative;
+}
+.v-node::before{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid;opacity:.2;animation:ss 8s linear infinite;
+}
+@keyframes ss{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.v-node.gold{border-color:rgba(232,160,32,.4);background:rgba(232,160,32,.08)}
+.v-node.gold::before{border-color:var(--gold)}
+.v-node.blue{border-color:rgba(26,143,255,.4);background:rgba(26,143,255,.08)}
+.v-node.blue::before{border-color:var(--blue)}
+.v-node.teal{border-color:rgba(0,212,200,.4);background:rgba(0,212,200,.08)}
+.v-node.teal::before{border-color:var(--teal)}
+.v-role{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:-.01em;margin-bottom:5px}
+.v-sub{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+.v-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.badge{
+  padding:4px 12px;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:500;
+  letter-spacing:.07em;text-transform:uppercase;
+}
+.b-gold{background:rgba(232,160,32,.1);color:var(--gold);border:1px solid rgba(232,160,32,.2)}
+.b-blue{background:rgba(26,143,255,.1);color:var(--blue2);border:1px solid rgba(26,143,255,.2)}
+.b-teal{background:rgba(0,212,200,.1);color:var(--teal);border:1px solid rgba(0,212,200,.2)}
+.b-ghost{background:rgba(255,255,255,.03);color:var(--muted);border:1px solid var(--border)}
+.vaga-body{
+  display:grid;grid-template-columns:1fr 1fr;gap:32px;
+  padding:24px 36px 32px;border-top:1px solid var(--border);
+}
+@media(max-width:680px){.vaga-body{grid-template-columns:1fr}}
+.vb-label{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.vb-label::after{content:'';flex:1;height:1px;background:rgba(232,160,32,.15)}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:flex-start;gap:10px;font-size:.85rem;color:var(--muted2);line-height:1.55}
+.ib{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:6px;background:var(--blue);box-shadow:0 0 6px rgba(26,143,255,.5)}
+.ib.gold{background:var(--gold);box-shadow:0 0 6px rgba(232,160,32,.5)}
+.rem-row{
+  grid-column:span 2;display:flex;flex-wrap:wrap;gap:0;
+  border:1px solid var(--border);border-radius:4px;overflow:hidden;
+  background:rgba(2,8,16,.6);
+}
+@media(max-width:680px){.rem-row{grid-column:span 1}}
+.rem-cell{flex:1;min-width:150px;padding:20px 24px;border-right:1px solid var(--border);position:relative}
+.rem-cell:last-child{border-right:none}
+.rem-cell::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--blue));opacity:.4;
+}
+.rem-k{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.rem-v{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text)}
+.rem-n{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+/* PROCESSO */
+#processo{background:var(--surface)}
+.neural-steps{
+  position:relative;display:flex;gap:0;
+  background:rgba(2,8,16,.4);border:1px solid var(--border);border-radius:4px;overflow:hidden;
+}
+.n-step{flex:1;padding:36px 28px;border-right:1px solid var(--border);position:relative;transition:background .25s}
+.n-step:last-child{border-right:none}
+.n-step:hover{background:rgba(26,143,255,.03)}
+.n-step::after{
+  content:'';position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pg 2.5s ease-in-out infinite;
+}
+.ns-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--gold);letter-spacing:.1em;margin-bottom:14px;display:block}
+.ns-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;margin-bottom:10px}
+.ns-desc{font-size:.8rem;color:var(--muted2);line-height:1.65}
+
+/* REMUNERAÇÃO */
+#remuneracao{background:var(--bg)}
+.rem-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.rem-cards{grid-template-columns:1fr}}
+.rem-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:4px;
+  padding:36px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s;
+}
+.rem-card:hover{border-color:rgba(232,160,32,.3);transform:translateY(-4px)}
+.rem-card::before{
+  content:'';position:absolute;top:0;right:0;width:80px;height:80px;
+  background:radial-gradient(ellipse at top right,rgba(232,160,32,.08),transparent);
+}
+.rem-card::after{
+  content:'';position:absolute;top:-1px;right:-1px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pg 3s ease-in-out infinite;
+}
+.rc-icon{font-size:2rem;margin-bottom:18px}
+.rc-title{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:12px}
+.rc-desc{font-size:.85rem;color:var(--muted2);line-height:1.7;margin-bottom:22px}
+.rc-items{display:flex;flex-direction:column;gap:10px}
+.rc-item{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted2)}
+.rc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.rc-dot.g{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.rc-dot.b{background:var(--blue);box-shadow:0 0 6px var(--blue)}
+
+/* PERFIL */
+#perfil{background:var(--surface)}
+.perfil-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media(max-width:720px){.perfil-grid{grid-template-columns:1fr}}
+.pf-block h3{font-size:.95rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.pf-tag{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px}
+.pf-yes{background:rgba(0,212,200,.08);color:var(--teal);border:1px solid rgba(0,212,200,.2)}
+.pf-no{background:rgba(220,50,50,.08);color:#f87171;border:1px solid rgba(220,50,50,.2)}
+.pf-items{display:flex;flex-direction:column;gap:12px}
+.pf-item{
+  display:flex;align-items:flex-start;gap:12px;font-size:.85rem;color:var(--muted2);
+  line-height:1.55;padding:12px 16px;border:1px solid transparent;border-radius:4px;
+  transition:border-color .2s,background .2s;
+}
+.pf-item:hover{border-color:var(--border);background:rgba(5,14,29,.5)}
+.pf-ico{font-size:.9rem;flex-shrink:0;margin-top:1px}
+
+/* CTA */
+#cta{position:relative;overflow:hidden;padding:140px 24px;text-align:center}
+#cc{position:absolute;inset:0;z-index:0}
+.cv{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(2,8,16,.3) 0%,rgba(2,8,16,.97) 80%)}
+.cta-inner{position:relative;z-index:2;max-width:740px;margin:0 auto}
+.cta-pre{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:3px;
+  border:1px solid rgba(232,160,32,.35);background:rgba(232,160,32,.07);
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--gold);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:32px;
+}
+.cta-h{
+  font-family:'Space Grotesk',sans-serif;font-size:clamp(2.4rem,5vw,4rem);
+  font-weight:800;letter-spacing:-.03em;line-height:1.08;margin-bottom:22px;
+}
+.cta-desc{font-size:1.05rem;color:var(--muted2);max-width:480px;margin:0 auto 44px;line-height:1.7}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn-cta{
+  padding:18px 52px;border:none;border-radius:6px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#030b18;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.06em;
+  box-shadow:0 0 50px rgba(232,160,32,.25),0 0 90px rgba(232,160,32,.1);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn-cta:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 0 70px rgba(232,160,32,.45),0 0 130px rgba(232,160,32,.15)}
+.cta-note{margin-top:22px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);padding:26px 48px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.f-logo{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.f-copy{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.05em}
+
+/* RESPONSIVE */
+@media(max-width:880px){nav{padding:14px 20px}.nav-r .status-chip{display:none}}
+@media(max-width:600px){
+  h1{font-size:2.6rem}.vaga-top{padding:22px 20px 18px}.vaga-body{padding:20px 20px 26px}
+  .neural-steps{flex-direction:column}.n-step{border-right:none;border-bottom:1px solid var(--border)}.n-step:last-child{border-bottom:none}
+  footer{flex-direction:column;text-align:center;padding:22px}
+  .rem-row{flex-direction:column}.rem-cell{border-right:none;border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-dot"></div>Nexus</div>
+  <div class="nav-r">
+    <div class="status-chip"><span class="s-dot"></span>SYS_ACTIVE · 3 NODES OPEN</div>
+    <button class="btn-nav" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Conectar-se</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="nc"></canvas>
+  <div class="hv"></div>
+  <div class="hc">
+    <div class="hero-badge"><span class="bd"></span>Sistema Ativo · Recrutamento em Curso</div>
+    <h1>Trabalhe numa<br/><span class="g-gold">operação que já</span><br/><span class="g-blue">escala.</span></h1>
+    <p class="hero-sub">Monetização de conteúdo +18 via Telegram — movida a tráfego pago, criativos de alta performance e inteligência de dados. Remuneração atrelada diretamente ao que você entrega.</p>
+    <div class="hero-btns">
+      <button class="btn-gold" onclick="document.getElementById('vagas').scrollIntoView({behavior:'smooth'})">Ver Vagas Abertas →</button>
+      <button class="btn-outline" onclick="document.getElementById('processo').scrollIntoView({behavior:'smooth'})">Como Funciona</button>
+    </div>
+    <div class="node-chips">
+      <div class="node-chip" onclick="document.getElementById('vaga-copy').scrollIntoView({behavior:'smooth'})">
+        ✍️ Copywriter / VSL <span class="nc-count">01</span>
+      </div>
+      <div class="node-chip" onclick="document.getElementById('vaga-ugc').scrollIntoView({behavior:'smooth'})">
+        🎬 Produtor UGC <span class="nc-count">01</span>
+      </div>
+      <div class="node-chip" onclick="document.getElementById('vaga-spy').scrollIntoView({behavior:'smooth'})">
+        🕵️ Analista de Spy <span class="nc-count">01</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cdiv">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="580" y2="30" stroke="rgba(26,143,255,0.12)" stroke-width="1"/>
+    <line x1="860" y1="30" x2="1440" y2="30" stroke="rgba(26,143,255,0.12)" stroke-width="1"/>
+    <circle cx="720" cy="30" r="14" fill="none" stroke="rgba(232,160,32,0.35)" stroke-width="1"/>
+    <circle cx="720" cy="30" r="5" fill="rgba(232,160,32,0.5)"/>
+    <line x1="580" y1="30" x2="640" y2="10" stroke="rgba(26,143,255,0.1)" stroke-width="1"/>
+    <line x1="640" y1="10" x2="706" y2="16" stroke="rgba(26,143,255,0.1)" stroke-width="1"/>
+    <line x1="734" y1="16" x2="800" y2="10" stroke="rgba(26,143,255,0.1)" stroke-width="1"/>
+    <line x1="800" y1="10" x2="860" y2="30" stroke="rgba(26,143,255,0.1)" stroke-width="1"/>
+    <circle cx="640" cy="10" r="3" fill="rgba(26,143,255,0.3)"/>
+    <circle cx="800" cy="10" r="3" fill="rgba(26,143,255,0.3)"/>
+  </svg>
+</div>
+
+<!-- CONTEXT -->
+<section id="context">
+  <div class="wrap">
+    <div class="ctx-grid">
+      <div class="ctx-text reveal">
+        <span class="s-tag"><div class="tl"></div>A Operação<div class="tn">// 001</div></span>
+        <h2>Estrutura que<br/>poucas operações têm.</h2>
+        <p>Não é um projeto paralelo. É uma operação digital estruturada com funis ativos, tráfego rodando e base de membros pagantes no Telegram. Temos processo, métricas e um ciclo claro de teste e escala.</p>
+        <p>Quem entra, trabalha com propósito. Cada criativo tem hipótese. Cada campanha tem meta. Cada resultado impacta diretamente a sua remuneração.</p>
+      </div>
+      <div class="node-metrics reveal">
+        <div class="nm-row"><span class="nm-k">// plataforma_principal</span><span class="nm-v">Telegram +18</span></div>
+        <div class="nm-row"><span class="nm-k">// canal_aquisição</span><span class="nm-v">Tráfego Pago</span></div>
+        <div class="nm-row"><span class="nm-k">// modelo_receita</span><span class="nm-v">Recorrente</span></div>
+        <div class="nm-row"><span class="nm-k">// ritmo_crescimento</span><span class="nm-v">Acelerado</span></div>
+        <div class="nm-row"><span class="nm-k">// regime_trabalho</span><span class="nm-v">100% Remoto</span></div>
+        <div class="nm-row"><span class="nm-k">// vagas_abertas</span><span class="nm-v">3 Nodes</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cdiv">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="1440" y2="30" stroke="rgba(26,143,255,0.08)" stroke-width="1"/>
+    <rect x="680" y="22" width="80" height="16" rx="2" fill="none" stroke="rgba(232,160,32,0.25)" stroke-width="1"/>
+    <rect x="700" y="26" width="40" height="8" rx="1" fill="rgba(232,160,32,0.08)"/>
+    <circle cx="300" cy="30" r="4" fill="none" stroke="rgba(26,143,255,0.2)" stroke-width="1"/>
+    <circle cx="1140" cy="30" r="4" fill="none" stroke="rgba(26,143,255,0.2)" stroke-width="1"/>
+  </svg>
+</div>
+
+<!-- VAGAS -->
+<section id="vagas">
+  <div class="wrap">
+    <span class="s-tag reveal"><div class="tl"></div>Vagas Abertas<div class="tn">// 002</div></span>
+    <h2 class="reveal">3 nodes disponíveis.<br/>Todos orientados a resultado.</h2>
+    <p class="lead reveal">Regime freelancer com fixo por entrega + comissão sobre performance. Você cresce conforme entrega — sem teto.</p>
+
+    <div class="node-connector reveal">
+      <div class="ncl"></div>
+      <div class="ncc">◈</div>
+      <div class="ncl r"></div>
+    </div>
+
+    <div class="vagas-list">
+
+      <div class="vaga reveal" id="vaga-copy">
+        <div class="vaga-top">
+          <div class="v-left">
+            <div class="v-node gold">✍️</div>
+            <div>
+              <div class="v-role">Copywriter / Roteirista de VSL</div>
+              <div class="v-sub">// node_01 · COPY &amp; CONVERSÃO · REMOTO · FREELANCER</div>
+            </div>
+          </div>
+          <div class="v-badges">
+            <span class="badge b-gold">Freelancer</span>
+            <span class="badge b-blue">Fixo por Entrega</span>
+            <span class="badge b-teal">+ Comissão</span>
+            <span class="badge b-ghost">100% Remoto</span>
+          </div>
+        </div>
+        <div class="vaga-body">
+          <div>
+            <div class="vb-label">O que você vai fazer</div>
+            <div class="item-list">
+              <div class="item"><div class="ib gold"></div>Escrever roteiros de VSL com hooks testados e estrutura persuasiva baseada em dados reais</div>
+              <div class="item"><div class="ib gold"></div>Criar headlines e CTAs para anúncios em Meta Ads e plataformas nativas</div>
+              <div class="item"><div class="ib gold"></div>Desenvolver múltiplas variações de copy para testes A/B sistemáticos</div>
+              <div class="item"><div class="ib gold"></div>Analisar criativos concorrentes e adaptar padrões vencedores com originalidade</div>
+              <div class="item"><div class="ib gold"></div>Iterar e otimizar com base em métricas reais — CTR, CPL, conversão</div>
+            </div>
+          </div>
+          <div>
+            <div class="vb-label">O que buscamos</div>
+            <div class="item-list">
+              <div class="item"><div class="ib"></div>Experiência com copywriting de resposta direta ou roteiro de vídeo de vendas</div>
+              <div class="item"><div class="ib"></div>Domínio de estruturas persuasivas: PAS, AIDA, storytelling de conversão</div>
+              <div class="item"><div class="ib"></div>Capacidade de escrever em diferentes tons — urgência, desejo, curiosidade</div>
+              <div class="item"><div class="ib"></div>Abertura para trabalhar com conteúdo adulto +18 de forma profissional</div>
+              <div class="item"><div class="ib"></div>Mentalidade orientada a teste — apego ao que converte, não ao que escreve</div>
+            </div>
+          </div>
+          <div class="rem-row">
+            <div class="rem-cell"><div class="rem-k">// fixo_por_entrega</div><div class="rem-v">A combinar</div><div class="rem-n">Por roteiro aprovado e publicado</div></div>
+            <div class="rem-cell"><div class="rem-k">// bônus_performance</div><div class="rem-v">% sobre resultado</div><div class="rem-n">Comissão quando o criativo escala</div></div>
+            <div class="rem-cell"><div class="rem-k">// regime</div><div class="rem-v">Freelancer</div><div class="rem-n">Por demanda · 100% remoto · sem CLT</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vaga reveal" id="vaga-ugc">
+        <div class="vaga-top">
+          <div class="v-left">
+            <div class="v-node blue">🎬</div>
+            <div>
+              <div class="v-role">Produtor de Criativos / UGC</div>
+              <div class="v-sub">// node_02 · CRIATIVO &amp; PRODUÇÃO · REMOTO · FREELANCER</div>
+            </div>
+          </div>
+          <div class="v-badges">
+            <span class="badge b-gold">Freelancer</span>
+            <span class="badge b-blue">Fixo por Entrega</span>
+            <span class="badge b-teal">+ Comissão</span>
+            <span class="badge b-ghost">Alta Demanda</span>
+          </div>
+        </div>
+        <div class="vaga-body">
+          <div>
+            <div class="vb-label">O que você vai fazer</div>
+            <div class="item-list">
+              <div class="item"><div class="ib gold"></div>Produzir vídeos UGC com estética nativa para Meta Ads e tráfego pago</div>
+              <div class="item"><div class="ib gold"></div>Criar thumbnails e artes estáticas para anúncios de alta performance</div>
+              <div class="item"><div class="ib gold"></div>Editar vídeos curtos com ritmo, cortes e hooks visuais que param o scroll</div>
+              <div class="item"><div class="ib gold"></div>Produzir múltiplas variações criativas para testes paralelos de campanhas</div>
+              <div class="item"><div class="ib gold"></div>Adaptar referências de criativos vencedores identificados pelo time de spy</div>
+            </div>
+          </div>
+          <div>
+            <div class="vb-label">O que buscamos</div>
+            <div class="item-list">
+              <div class="item"><div class="ib"></div>Experiência em edição de vídeo — CapCut, Premiere, DaVinci ou similar</div>
+              <div class="item"><div class="ib"></div>Noção de design para criação de artes e thumbnails que convertem</div>
+              <div class="item"><div class="ib"></div>Capacidade de produzir em volume sem perder qualidade — velocidade importa</div>
+              <div class="item"><div class="ib"></div>Conforto em trabalhar com briefings de conteúdo adulto +18</div>
+              <div class="item"><div class="ib"></div>Atenção a métricas — criativo é ferramenta de conversão, não arte</div>
+            </div>
+          </div>
+          <div class="rem-row">
+            <div class="rem-cell"><div class="rem-k">// fixo_por_entrega</div><div class="rem-v">A combinar</div><div class="rem-n">Por peça aprovada — vídeo, estática ou pack</div></div>
+            <div class="rem-cell"><div class="rem-k">// bônus_performance</div><div class="rem-v">% sobre resultado</div><div class="rem-n">Quando o criativo escala e traz resultado</div></div>
+            <div class="rem-cell"><div class="rem-k">// regime</div><div class="rem-v">Freelancer</div><div class="rem-n">Por demanda · 100% remoto · sem CLT</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vaga reveal" id="vaga-spy">
+        <div class="vaga-top">
+          <div class="v-left">
+            <div class="v-node teal">🕵️</div>
+            <div>
+              <div class="v-role">Analista de Spy &amp; Inteligência</div>
+              <div class="v-sub">// node_03 · INTELIGÊNCIA DE MERCADO · REMOTO · FREELANCER</div>
+            </div>
+          </div>
+          <div class="v-badges">
+            <span class="badge b-gold">Freelancer</span>
+            <span class="badge b-blue">Fixo por Relatório</span>
+            <span class="badge b-teal">+ Bônus</span>
+            <span class="badge b-ghost">100% Remoto</span>
+          </div>
+        </div>
+        <div class="vaga-body">
+          <div>
+            <div class="vb-label">O que você vai fazer</div>
+            <div class="item-list">
+              <div class="item"><div class="ib gold"></div>Monitorar criativos concorrentes em Meta Ads Library, TikTok Ads e ferramentas de spy</div>
+              <div class="item"><div class="ib gold"></div>Identificar padrões de anúncios escalando — hooks, formatos, argumentos</div>
+              <div class="item"><div class="ib gold"></div>Produzir relatórios práticos de inteligência competitiva para alimentar a produção</div>
+              <div class="item"><div class="ib gold"></div>Dissecar estrutura de VSLs, landing pages e funis dos concorrentes de maior volume</div>
+              <div class="item"><div class="ib gold"></div>Acompanhar tendências de formato e comportamento de audiência no nicho</div>
+            </div>
+          </div>
+          <div>
+            <div class="vb-label">O que buscamos</div>
+            <div class="item-list">
+              <div class="item"><div class="ib"></div>Familiaridade com BigSpy, AdSpy, Meta Ads Library ou similares</div>
+              <div class="item"><div class="ib"></div>Capacidade analítica — você não só encontra anúncios, entende por que escalam</div>
+              <div class="item"><div class="ib"></div>Organização para entregar relatórios estruturados, acionáveis e objetivos</div>
+              <div class="item"><div class="ib"></div>Curiosidade genuína por marketing de performance e psicologia do consumidor</div>
+              <div class="item"><div class="ib"></div>Postura profissional para analisar conteúdo adulto +18</div>
+            </div>
+          </div>
+          <div class="rem-row">
+            <div class="rem-cell"><div class="rem-k">// fixo_por_entrega</div><div class="rem-v">A combinar</div><div class="rem-n">Por entrega semanal ou por demanda</div></div>
+            <div class="rem-cell"><div class="rem-k">// bônus_insight</div><div class="rem-v">% sobre resultado</div><div class="rem-n">Quando um spy gera criativo vencedor</div></div>
+            <div class="rem-cell"><div class="rem-k">// regime</div><div class="rem-v">Freelancer</div><div class="rem-n">Por demanda · 100% remoto · sem CLT</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="cdiv">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="1440" y2="30" stroke="rgba(26,143,255,0.08)" stroke-width="1"/>
+    <polygon points="700,18 720,30 740,18 720,14" fill="none" stroke="rgba(232,160,32,0.3)" stroke-width="1"/>
+    <circle cx="400" cy="30" r="3" fill="rgba(232,160,32,0.3)"/>
+    <circle cx="1040" cy="30" r="3" fill="rgba(232,160,32,0.3)"/>
+  </svg>
+</div>
+
+<!-- PROCESSO -->
+<section id="processo">
+  <div class="wrap">
+    <span class="s-tag reveal"><div class="tl"></div>Processo de Seleção<div class="tn">// 003</div></span>
+    <h2 class="reveal">Simples, rápido<br/>e direto ao ponto.</h2>
+    <p class="lead reveal">Sem burocracia. Do primeiro contato ao início em até 7 dias.</p>
+    <div class="neural-steps reveal">
+      <div class="n-step">
+        <span class="ns-num">// STEP_01</span>
+        <div class="ns-title">Candidatura</div>
+        <div class="ns-desc">Entre em contato pelo canal indicado. Informe qual vaga te interessa e um breve contexto — 3 linhas são suficientes.</div>
+      </div>
+      <div class="n-step">
+        <span class="ns-num">// STEP_02</span>
+        <div class="ns-title">Conversa Inicial</div>
+        <div class="ns-desc">Chamada de 20 a 30 min. Alinhamos expectativas, modelo de trabalho, remuneração e fit com a operação.</div>
+      </div>
+      <div class="n-step">
+        <span class="ns-num">// STEP_03</span>
+        <div class="ns-title">Teste Prático</div>
+        <div class="ns-desc">Entrega real, remunerada, com briefing completo. Você mostra como trabalha. Sem dinâmica em grupo.</div>
+      </div>
+      <div class="n-step">
+        <span class="ns-num">// STEP_04</span>
+        <div class="ns-title">Onboarding</div>
+        <div class="ns-desc">Aprovado, entra no fluxo. Acesso às ferramentas, briefings e primeiro projeto em até 48 horas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cdiv">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="1440" y2="30" stroke="rgba(26,143,255,0.08)" stroke-width="1"/>
+    <circle cx="720" cy="30" r="10" fill="none" stroke="rgba(26,143,255,0.2)" stroke-width="1"/>
+    <circle cx="720" cy="30" r="3" fill="rgba(26,143,255,0.4)"/>
+    <circle cx="360" cy="30" r="4" fill="none" stroke="rgba(232,160,32,0.25)" stroke-width="1"/>
+    <circle cx="1080" cy="30" r="4" fill="none" stroke="rgba(232,160,32,0.25)" stroke-width="1"/>
+  </svg>
+</div>
+
+<!-- REMUNERAÇÃO -->
+<section id="remuneracao">
+  <div class="wrap">
+    <span class="s-tag reveal"><div class="tl"></div>Remuneração<div class="tn">// 004</div></span>
+    <h2 class="reveal">Você ganha mais<br/>quando entrega mais.</h2>
+    <p class="lead reveal">Fixo por entrega, comissão por performance. Modelo simples, sem teto, sem surpresa.</p>
+    <div class="rem-cards">
+      <div class="rem-card reveal">
+        <div class="rc-icon">💰</div>
+        <div class="rc-title">Fixo por Entrega</div>
+        <div class="rc-desc">Cada entrega aprovada é remunerada independente do resultado. Previsibilidade de renda sem expor você ao risco da campanha.</div>
+        <div class="rc-items">
+          <div class="rc-item"><span class="rc-dot g"></span>Valor acordado por VSL, criativo ou relatório entregue</div>
+          <div class="rc-item"><span class="rc-dot g"></span>Pagamento no prazo combinado, sem atraso</div>
+          <div class="rc-item"><span class="rc-dot g"></span>Briefing claro e estruturado para cada demanda</div>
+          <div class="rc-item"><span class="rc-dot g"></span>Revisões pontuais incluídas</div>
+        </div>
+      </div>
+      <div class="rem-card reveal">
+        <div class="rc-icon">📈</div>
+        <div class="rc-title">Comissão sobre Performance</div>
+        <div class="rc-desc">Quando seu trabalho converte e escala, você participa do resultado. Ganhos acima da média sem exigir exclusividade.</div>
+        <div class="rc-items">
+          <div class="rc-item"><span class="rc-dot b"></span>% sobre resultado gerado pelo criativo ou funil</div>
+          <div class="rc-item"><span class="rc-dot b"></span>Quanto mais o criativo escala, maior o retorno</div>
+          <div class="rc-item"><span class="rc-dot b"></span>Tracking transparente com dados reais compartilhados</div>
+          <div class="rc-item"><span class="rc-dot b"></span>Sem teto de ganho — performance não tem limite</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cdiv">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="30" x2="1440" y2="30" stroke="rgba(26,143,255,0.08)" stroke-width="1"/>
+    <line x1="660" y1="10" x2="720" y2="30" stroke="rgba(232,160,32,0.2)" stroke-width="1"/>
+    <line x1="780" y1="10" x2="720" y2="30" stroke="rgba(232,160,32,0.2)" stroke-width="1"/>
+    <circle cx="660" cy="10" r="3" fill="rgba(232,160,32,0.35)"/>
+    <circle cx="780" cy="10" r="3" fill="rgba(232,160,32,0.35)"/>
+    <circle cx="720" cy="30" r="3" fill="rgba(26,143,255,0.5)"/>
+  </svg>
+</div>
+
+<!-- PERFIL -->
+<section id="perfil">
+  <div class="wrap">
+    <span class="s-tag reveal"><div class="tl"></div>Perfil Ideal<div class="tn">// 005</div></span>
+    <h2 class="reveal">Com quem<br/>queremos trabalhar.</h2>
+    <p class="lead reveal">A operação é séria, o ritmo é alto e os padrões são claros.</p>
+    <div class="perfil-grid">
+      <div class="pf-block reveal">
+        <h3><span class="pf-tag pf-yes">Queremos</span></h3>
+        <div class="pf-items">
+          <div class="pf-item"><span class="pf-ico">✅</span>Pessoas orientadas a resultado — não a processo</div>
+          <div class="pf-item"><span class="pf-ico">✅</span>Quem entende que criativo é ferramenta de conversão, não arte</div>
+          <div class="pf-item"><span class="pf-ico">✅</span>Autonomia real para entregar com mínimo de supervisão</div>
+          <div class="pf-item"><span class="pf-ico">✅</span>Abertura total para trabalhar com conteúdo +18 de forma profissional</div>
+          <div class="pf-item"><span class="pf-ico">✅</span>Comunicação direta, sem rodeios</div>
+          <div class="pf-item"><span class="pf-ico">✅</span>Disponibilidade real para cumprir prazos acordados</div>
+        </div>
+      </div>
+      <div class="pf-block reveal">
+        <h3><span class="pf-tag pf-no">Não é pra você se</span></h3>
+        <div class="pf-items">
+          <div class="pf-item"><span class="pf-ico">❌</span>Você tem problema com o nicho de conteúdo adulto</div>
+          <div class="pf-item"><span class="pf-ico">❌</span>Precisa de validação constante para cada decisão pequena</div>
+          <div class="pf-item"><span class="pf-ico">❌</span>Não consegue entregar no prazo ou não avisa quando não consegue</div>
+          <div class="pf-item"><span class="pf-ico">❌</span>Quer salário fixo alto garantido sem performance</div>
+          <div class="pf-item"><span class="pf-ico">❌</span>Tem dificuldade em receber feedback direto</div>
+          <div class="pf-item"><span class="pf-ico">❌</span>Espera crescer sem entregar resultado mensurável</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <canvas id="cc"></canvas>
+  <div class="cv"></div>
+  <div class="cta-inner">
+    <div class="cta-pre">🔒 Vagas Limitadas · +18 · Freelancer</div>
+    <h2 class="cta-h">
+      Se chegou até aqui,<br/>
+      <span class="g-gold">provavelmente</span><br/>
+      <span class="g-blue">é pra você.</span>
+    </h2>
+    <p class="cta-desc">Entre em contato, informe qual vaga te interessa e descreva sua experiência em 3 linhas. Respondemos rápido.</p>
+    <div class="cta-btns">
+      <button class="btn-cta">Quero Me Candidatar →</button>
+    </div>
+    <p class="cta-note">// OPERAÇÃO FECHADA · ACESSO POR CONVITE · CONTEÚDO +18 · 100% REMOTO</p>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">Nexus</div>
+  <div class="f-copy">© 2026 — NEXUS OPERATION. TODOS OS DIREITOS RESERVADOS.</div>
+  <div class="status-chip"><span class="s-dot"></span>3 NODES OPEN</div>
+</footer>
+
+<script>
+/* NEURAL CANVAS — HERO */
+(function(){
+  const canvas=document.getElementById('nc');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let W,H,nodes=[],raf;
+  const GOLD='rgba(232,160,32,',BLUE='rgba(26,143,255,',TEAL='rgba(0,212,200,';
+
+  function resize(){
+    W=canvas.width=canvas.offsetWidth;
+    H=canvas.height=canvas.offsetHeight;
+    nodes=[];
+    const count=Math.floor((W*H)/12000);
+    for(let i=0;i<count;i++){
+      const p=Math.random();
+      nodes.push({
+        x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,
+        r:Math.random()*2+.8,
+        color:p<.55?BLUE:p<.8?GOLD:TEAL,
+        pulse:Math.random()*Math.PI*2,
+        ps:Math.random()*.02+.005,
+        mc:Math.floor(Math.random()*3)+2
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const maxD=W<600?100:170;
+    for(let i=0;i<nodes.length;i++){
+      let c=0;
+      for(let j=i+1;j<nodes.length;j++){
+        if(c>=nodes[i].mc)break;
+        const dx=nodes[j].x-nodes[i].x,dy=nodes[j].y-nodes[i].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<maxD){
+          const alpha=(1-d/maxD)*.22;
+          const useT=nodes[i].color===TEAL||nodes[j].color===TEAL;
+          const useG=nodes[i].color===GOLD||nodes[j].color===GOLD;
+          const cc=useT?TEAL:useG?GOLD:BLUE;
+          ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);
+          ctx.strokeStyle=cc+alpha+')';ctx.lineWidth=.6;ctx.stroke();
+          c++;
+        }
+      }
+    }
+    for(const n of nodes){
+      n.pulse+=n.ps;
+      const g=.5+Math.sin(n.pulse)*.5;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.5,0,Math.PI*2);
+      ctx.fillStyle=n.color+(g*.07)+')';ctx.fill();
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=n.color+(0.6+g*.4)+')';ctx.fill();
+      n.x+=n.vx;n.y+=n.vy;
+      if(n.x<0||n.x>W)n.vx*=-1;
+      if(n.y<0||n.y>H)n.vy*=-1;
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();draw()});
+  resize();draw();
+})();
+
+/* CTA CANVAS */
+(function(){
+  const canvas=document.getElementById('cc');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[],raf;
+  function resize(){
+    W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;
+    pts=[];
+    const n=Math.floor((W*H)/7000);
+    for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,pulse:Math.random()*Math.PI*2,ps:Math.random()*.015+.004});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[j].x-pts[i].x,dy=pts[j].y-pts[i].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(232,160,32,${(1-d/130)*.18})`;ctx.lineWidth=.5;ctx.stroke()}
+      }
+    }
+    for(const p of pts){
+      p.pulse+=p.ps;const g=.4+Math.sin(p.pulse)*.6;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(232,160,32,${g*.55})`;ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{cancelAnimationFrame(raf);resize();draw()});
+  resize();draw();
+})();
+
+/* REVEAL */
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach((e)=>{
+    if(e.isIntersecting){
+      const sibs=[...e.target.parentElement.querySelectorAll('.reveal')];
+      setTimeout(()=>e.target.classList.add('on'),(sibs.indexOf(e.target)%6)*80);
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
